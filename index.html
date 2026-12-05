@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Player Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Player</h1>
+    <span id="statusBadge" class="badge">Ready</span>
+  </header>
+
+  <main id="content">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <h2>Jump back in</h2>
+      <div id="homeList" class="track-list"></div>
+    </section>
+
+    <!-- SEARCH TAB -->
+    <section id="tab-search" class="tab-panel">
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Search song or artist..." />
+      </div>
+      <div id="searchResults" class="track-list"></div>
+    </section>
+
+    <!-- LIBRARY TAB -->
+    <section id="tab-library" class="tab-panel">
+      <h2>Your Library</h2>
+      <p class="muted">Play a local MP3 file to test right now:</p>
+      <label class="file-btn">
+        Choose Audio File
+        <input id="localFileInput" type="file" accept="audio/*" hidden />
+      </label>
+      <div id="libraryList" class="track-list"></div>
+    </section>
+  </main>
+
+  <!-- MINI PLAYER -->
+  <footer class="mini-player">
+    <div class="track-meta">
+      <div id="coverBox" class="cover">♪</div>
+      <div class="text-meta">
+        <div id="currentTitle" class="title">No track selected</div>
+        <div id="currentArtist" class="artist">Select a track to play</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn" title="Previous">⏮</button>
+      <button id="playPauseBtn" title="Play/Pause">▶</button>
+      <button id="nextBtn" title="Next">⏭</button>
+    </div>
+
+    <div class="seek-row">
+      <span id="currentTime">0:00</span>
+      <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" />
+      <span id="durationTime">0:00</span>
+    </div>
+  </footer>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home">Home</button>
+    <button class="nav-btn" data-tab="search">Search</button>
+    <button class="nav-btn" data-tab="library">Library</button>
+  </nav>
+
+  <audio id="audioEl"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
