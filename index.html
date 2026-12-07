@@ -1,30 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Download Music Player App</title>
+  <title>PulseFX — Audio Studio Player</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="download-wrap">
-    <div class="card">
-      <span class="tag">Android APK</span>
-      <h1>Music Player</h1>
-      <p class="sub">Install the app on your Android device to play music. Playback is available inside the installed app only.</p>
-
-      <!-- Replace APK_DOWNLOAD_URL with your GitHub Release .apk link -->
-      <a id="downloadBtn" class="dl-btn" href="APK_DOWNLOAD_URL" download>
-        Download APK
-      </a>
-
-      <div class="steps">
-        <h2>How to Install</h2>
-        <p>1. Tap Download APK and wait for the file to finish.</p>
-        <p>2. Open the APK file and allow install from this source if asked.</p>
-        <p>3. Open the installed app to listen to music.</p>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>PulseFX</h1>
+        <p class="subtitle">Local Audio Player &amp; Live Sound FX</p>
       </div>
-    </div>
-  </main>
+      <label class="btn primary">
+        + Add Songs
+        <input id="fileInput" type="file" accept="audio/*" multiple hidden />
+      </label>
+    </header>
+
+    <section class="player-card">
+      <div class="track-info">
+        <div id="trackTitle" class="track-title">Select songs to begin</div>
+        <div id="trackMeta" class="track-meta">MP3, WAV, OGG, M4A</div>
+      </div>
+
+      <canvas id="visualizer" width="800" height="140"></canvas>
+
+      <div class="seek-row">
+        <span id="currentTime">0:00</span>
+        <input id="seekBar" type="range" min="0" max="1000" value="0" step="1" />
+        <span id="durationTime">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" class="btn">Prev</button>
+        <button id="playBtn" class="btn primary">Play</button>
+        <button id="nextBtn" class="btn">Next</button>
+      </div>
+    </section>
+
+    <section class="fx-card">
+      <div class="fx-header">
+        <h2>Sound Effects</h2>
+        <button id="resetFxBtn" class="btn small">Reset FX</button>
+      </div>
+
+      <div class="fx-grid">
+        <div class="slider-box">
+          <div class="label-row">
+            <span>Bass Boost</span>
+            <span id="bassVal">0 dB</span>
+          </div>
+          <input id="bassSlider" type="range" min="-10" max="18" value="0" step="0.5" />
+        </div>
+
+        <div class="slider-box">
+          <div class="label-row">
+            <span>Treble</span>
+            <span id="trebleVal">0 dB</span>
+          </div>
+          <input id="trebleSlider" type="range" min="-10" max="12" value="0" step="0.5" />
+        </div>
+
+        <div class="slider-box">
+          <div class="label-row">
+            <span>Reverb Mix</span>
+            <span id="reverbVal">0%</span>
+          </div>
+          <input id="reverbSlider" type="range" min="0" max="100" value="0" step="1" />
+        </div>
+
+        <div class="slider-box">
+          <div class="label-row">
+            <span>Speed (Slowed / Fast)</span>
+            <span id="speedVal">1.00x</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.70" max="1.35" value="1.00" step="0.01" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label class="chip">
+          <input id="eightDToggle" type="checkbox" />
+          <span>8D Audio Panning</span>
+        </label>
+        <button id="slowReverbPreset" class="btn small">Slowed + Reverb Preset</button>
+      </div>
+    </section>
+
+    <section class="playlist-card">
+      <h2>Playlist (<span id="trackCount">0</span>)</h2>
+      <ul id="playlist" class="playlist"></ul>
+    </section>
+
+    <audio id="audioEl" crossorigin="anonymous"></audio>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
