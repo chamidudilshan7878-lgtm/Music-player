@@ -3,100 +3,408 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseFX — Audio Studio Player</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>WhatsApp Sticker & Sound Sticker Maker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111315;
+      color: #f3f4f6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #9ca3af; font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #1a1d21;
+      border: 1px solid #2b3038;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .canvas-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 340px;
+      margin: 0 auto 14px;
+      background: repeating-conic-gradient(#262a30 0% 25%, #1d2025 0% 50%) 50% / 20px 20px;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls label {
+      display: block;
+      font-size: 13px;
+      color: #d1d5db;
+      margin: 10px 0 4px;
+    }
+    input[type="text"], input[type="range"], input[type="file"] {
+      width: 100%;
+    }
+    input[type="text"] {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #111315;
+      color: #fff;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      padding: 9px 13px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-primary { background: #22c55e; color: #052e16; }
+    .btn-secondary { background: #2d333b; color: #f3f4f6; }
+    .btn-accent { background: #3b82f6; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .pack-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .sticker-item {
+      background: #111315;
+      border: 1px solid #2b3038;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .sticker-item img {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      background: #232830;
+      color: #93c5fd;
+    }
+    .item-btns {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sticker-item button {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div>
-        <h1>PulseFX</h1>
-        <p class="subtitle">Local Audio Player &amp; Live Sound FX</p>
-      </div>
-      <label class="btn primary">
-        + Add Songs
-        <input id="fileInput" type="file" accept="audio/*" multiple hidden />
-      </label>
-    </header>
+  <div class="container">
+    <h1>WhatsApp Sticker & Sound Sticker Maker</h1>
+    <p class="sub">512x512 .webp sticker එකක් හදලා, කැමති නම් audio clip එකකුත් attach කරලා Sound Sticker විදිහට save කරන්න.</p>
 
-    <section class="player-card">
-      <div class="track-info">
-        <div id="trackTitle" class="track-title">Select songs to begin</div>
-        <div id="trackMeta" class="track-meta">MP3, WAV, OGG, M4A</div>
-      </div>
-
-      <canvas id="visualizer" width="800" height="140"></canvas>
-
-      <div class="seek-row">
-        <span id="currentTime">0:00</span>
-        <input id="seekBar" type="range" min="0" max="1000" value="0" step="1" />
-        <span id="durationTime">0:00</span>
-      </div>
-
-      <div class="controls">
-        <button id="prevBtn" class="btn">Prev</button>
-        <button id="playBtn" class="btn primary">Play</button>
-        <button id="nextBtn" class="btn">Next</button>
-      </div>
-    </section>
-
-    <section class="fx-card">
-      <div class="fx-header">
-        <h2>Sound Effects</h2>
-        <button id="resetFxBtn" class="btn small">Reset FX</button>
-      </div>
-
-      <div class="fx-grid">
-        <div class="slider-box">
-          <div class="label-row">
-            <span>Bass Boost</span>
-            <span id="bassVal">0 dB</span>
-          </div>
-          <input id="bassSlider" type="range" min="-10" max="18" value="0" step="0.5" />
+    <div class="grid">
+      <div class="card">
+        <div class="canvas-wrap">
+          <canvas id="stickerCanvas" width="512" height="512"></canvas>
         </div>
 
-        <div class="slider-box">
-          <div class="label-row">
-            <span>Treble</span>
-            <span id="trebleVal">0 dB</span>
-          </div>
-          <input id="trebleSlider" type="range" min="-10" max="12" value="0" step="0.5" />
+        <div class="controls">
+          <label>1. ෆොටෝ එක තෝරන්න</label>
+          <input type="file" id="imgInput" accept="image/*" />
+
+          <label>2. Sound Clip එක තෝරන්න (Optional - MP3 / OGG / WAV)</label>
+          <input type="file" id="audioInput" accept="audio/*" />
+          <div class="meta" id="audioStatus" style="margin-top:4px;">Sound attach කරලා නැහැ</div>
+
+          <label>Zoom (<span id="zoomVal">100%</span>)</label>
+          <input type="range" id="zoomRange" min="0.5" max="2.5" step="0.05" value="1" />
+
+          <label>Sticker Text (Optional)</label>
+          <input type="text" id="textInput" placeholder="උදා: මරුනේ!" maxlength="24" />
         </div>
 
-        <div class="slider-box">
-          <div class="label-row">
-            <span>Reverb Mix</span>
-            <span id="reverbVal">0%</span>
-          </div>
-          <input id="reverbSlider" type="range" min="0" max="100" value="0" step="1" />
+        <div class="btns">
+          <button class="btn-primary" id="downloadBtn">Download .webp</button>
+          <button class="btn-accent" id="addPackBtn">Add to Pack</button>
+          <button class="btn-secondary" id="testSoundBtn">Test Sound</button>
+          <button class="btn-danger" id="clearBtn">Reset</button>
         </div>
-
-        <div class="slider-box">
-          <div class="label-row">
-            <span>Speed (Slowed / Fast)</span>
-            <span id="speedVal">1.00x</span>
-          </div>
-          <input id="speedSlider" type="range" min="0.70" max="1.35" value="1.00" step="0.01" />
-        </div>
+        <div class="meta" id="statusText">File size: - | Format: image/webp (512x512)</div>
       </div>
 
-      <div class="toggle-row">
-        <label class="chip">
-          <input id="eightDToggle" type="checkbox" />
-          <span>8D Audio Panning</span>
-        </label>
-        <button id="slowReverbPreset" class="btn small">Slowed + Reverb Preset</button>
+      <div class="card">
+        <h3 style="margin:0 0 6px;">My Sticker Pack (<span id="packCount">0</span>)</h3>
+        <div class="meta" style="margin:0;">Sound තියෙන stickers වල "Play Sound" ඔබලා හඬ අහන්න පුළුවන්.</div>
+        <div class="pack-list" id="packList"></div>
       </div>
-    </section>
-
-    <section class="playlist-card">
-      <h2>Playlist (<span id="trackCount">0</span>)</h2>
-      <ul id="playlist" class="playlist"></ul>
-    </section>
-
-    <audio id="audioEl" crossorigin="anonymous"></audio>
+    </div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const canvas = document.getElementById("stickerCanvas");
+    const ctx = canvas.getContext("2d");
+    const imgInput = document.getElementById("imgInput");
+    const audioInput = document.getElementById("audioInput");
+    const audioStatus = document.getElementById("audioStatus");
+    const zoomRange = document.getElementById("zoomRange");
+    const zoomVal = document.getElementById("zoomVal");
+    const textInput = document.getElementById("textInput");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const addPackBtn = document.getElementById("addPackBtn");
+    const testSoundBtn = document.getElementById("testSoundBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusText = document.getElementById("statusText");
+    const packList = document.getElementById("packList");
+    const packCount = document.getElementById("packCount");
+
+    let loadedImg = null;
+    let currentAudioFile = null;
+    let currentAudioUrl = null;
+    let pack = [];
+
+    function renderCanvas() {
+      ctx.clearRect(0, 0, 512, 512);
+
+      if (loadedImg) {
+        const scale = parseFloat(zoomRange.value);
+        const aspect = loadedImg.width / loadedImg.height;
+        let drawW = 512;
+        let drawH = 512;
+
+        if (aspect > 1) {
+          drawH = 512 / aspect;
+        } else {
+          drawW = 512 * aspect;
+        }
+
+        drawW *= scale;
+        drawH *= scale;
+
+        const x = (512 - drawW) / 2;
+        const y = (512 - drawH) / 2;
+        ctx.drawImage(loadedImg, x, y, drawW, drawH);
+      } else {
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "bold 22px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Select an image to start", 256, 264);
+      }
+
+      const txt = textInput.value.trim();
+      if (txt) {
+        ctx.font = "bold 46px Arial";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeText(txt, 256, 465);
+        ctx.fillText(txt, 256, 465);
+      }
+    }
+
+    function createWebpBlob(callback) {
+      let quality = 0.85;
+      function tryEncode() {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          if (blob.size > 102400 && quality > 0.25) {
+            quality -= 0.1;
+            tryEncode();
+          } else {
+            callback(blob);
+          }
+        }, "image/webp", quality);
+      }
+      tryEncode();
+    }
+
+    function playAudioUrl(url) {
+      if (!url) return;
+      const audio = new Audio(url);
+      audio.play().catch(() => {});
+    }
+
+    function renderPack() {
+      packList.innerHTML = "";
+      packCount.textContent = pack.length;
+
+      pack.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "sticker-item";
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.textContent = item.audioUrl ? "🔊 Sound Sticker" : "🖼️ Normal Sticker";
+
+        const img = document.createElement("img");
+        img.src = item.imgUrl;
+
+        const btns = document.createElement("div");
+        btns.className = "item-btns";
+
+        if (item.audioUrl) {
+          const playBtn = document.createElement("button");
+          playBtn.className = "btn-accent";
+          playBtn.textContent = "Play";
+          playBtn.onclick = () => playAudioUrl(item.audioUrl);
+          btns.appendChild(playBtn);
+        }
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn-primary";
+        dlBtn.textContent = "WebP";
+        dlBtn.onclick = () => {
+          const a = document.createElement("a");
+          a.href = item.imgUrl;
+          a.download = `sticker-${idx + 1}.webp`;
+          a.click();
+        };
+        btns.appendChild(dlBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Del";
+        delBtn.onclick = () => {
+          URL.revokeObjectURL(item.imgUrl);
+          if (item.audioUrl) URL.revokeObjectURL(item.audioUrl);
+          pack.splice(idx, 1);
+          renderPack();
+        };
+        btns.appendChild(delBtn);
+
+        div.appendChild(badge);
+        div.appendChild(img);
+        div.appendChild(btns);
+        packList.appendChild(div);
+      });
+    }
+
+    imgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          renderCanvas();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    audioInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      currentAudioFile = file || null;
+      if (currentAudioFile) {
+        currentAudioUrl = URL.createObjectURL(currentAudioFile);
+        const secKb = (currentAudioFile.size / 1024).toFixed(1);
+        audioStatus.textContent = `Attached: ${currentAudioFile.name} (${secKb} KB)`;
+      } else {
+        audioStatus.textContent = "Sound attach කරලා නැහැ";
+      }
+    });
+
+    testSoundBtn.addEventListener("click", () => {
+      if (!currentAudioUrl) return;
+      playAudioUrl(currentAudioUrl);
+    });
+
+    zoomRange.addEventListener("input", () => {
+      zoomVal.textContent = Math.round(parseFloat(zoomRange.value) * 100) + "%";
+      renderCanvas();
+    });
+
+    textInput.addEventListener("input", renderCanvas);
+
+    downloadBtn.addEventListener("click", () => {
+      if (!loadedImg && !textInput.value.trim()) return;
+      createWebpBlob((blob) => {
+        const kb = (blob.size / 1024).toFixed(1);
+        statusText.textContent = `File size: ${kb} KB | Format: image/webp (512x512)`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sticker-${Date.now()}.webp`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    });
+
+    addPackBtn.addEventListener("click", () => {
+      if (!loadedImg && !textInput.value.trim()) return;
+      createWebpBlob((blob) => {
+        const kb = (blob.size / 1024).toFixed(1);
+        const imgUrl = URL.createObjectURL(blob);
+        const itemAudioUrl = currentAudioUrl ? URL.createObjectURL(currentAudioFile) : null;
+        statusText.textContent = `Added (${kb} KB) | Format: image/webp (512x512)`;
+        pack.push({
+          imgBlob: blob,
+          imgUrl,
+          audioFile: currentAudioFile,
+          audioUrl: itemAudioUrl
+        });
+        renderPack();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      loadedImg = null;
+      imgInput.value = "";
+      audioInput.value = "";
+      currentAudioFile = null;
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      audioStatus.textContent = "Sound attach කරලා නැහැ";
+      zoomRange.value = 1;
+      zoomVal.textContent = "100%";
+      textInput.value = "";
+      statusText.textContent = "File size: - | Format: image/webp (512x512)";
+      renderCanvas();
+    });
+
+    renderCanvas();
+  </script>
 </body>
 </html>
